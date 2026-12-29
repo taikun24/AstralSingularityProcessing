@@ -38,7 +38,7 @@ Install one in a Mekanism machine to process compressed singularities as they ar
 
 - Works in the Crusher, Enrichment Chamber, Energized Smelter, Precision Sawmill, Combiner and their factories.
 - Machines that use chemicals are supported only if their tank holds at least 2,147,483,647 mB, such as the astral machines from Astral Mekanism & Energistics. They process tier 1 only.
-- Energy usage increases with the number of original items.
+- Processing one singularity uses 2,147,483,647 times the energy the machine uses per tick. The amount is the same for every tier.
 
 ### ME Singularity Cell
 
