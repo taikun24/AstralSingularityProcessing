@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "jp.main.taikun.astralsingularity.integration.ame.mixin",
+  "plugin": "jp.main.taikun.astralsingularity.integration.ame.AmeMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "astral_singularity.refmap.json",
+  "mixins": [
+    "GeneralCachedRecipeAccessor",
+    "SingleInputGeneralRecipeCacheMixin",
+    "UnifiedRecipeCacheLookupMonitorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

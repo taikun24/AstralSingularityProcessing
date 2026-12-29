@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "astral_singularity:singularity_compressor",
+    "astral_singularity:singularity_expander"
+  ]
+}

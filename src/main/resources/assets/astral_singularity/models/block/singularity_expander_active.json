@@ -1,0 +1,6 @@
+{
+  "parent": "astral_singularity:block/singularity_expander",
+  "textures": {
+    "front": "astral_singularity:block/singularity_expander/front_active"
+  }
+}

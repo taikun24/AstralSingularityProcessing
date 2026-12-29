@@ -1,0 +1,39 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "ae2"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "misc",
+        "pattern": [
+          "CSC",
+          "AHA",
+          "CSC"
+        ],
+        "key": {
+          "C": {
+            "item": "ae2:cell_component_256k"
+          },
+          "S": {
+            "item": "ae2:singularity"
+          },
+          "A": {
+            "tag": "mekanism:alloys/atomic"
+          },
+          "H": {
+            "item": "ae2:item_cell_housing"
+          }
+        },
+        "result": {
+          "item": "astral_singularity:singularity_cell"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "astral_singularity:block/singularity_compressor",
+  "textures": {
+    "front": "astral_singularity:block/singularity_compressor/front_active"
+  }
+}

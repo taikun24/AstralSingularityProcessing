@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "jp.main.taikun.astralsingularity.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "astral_singularity.refmap.json",
+  "mixins": [
+    "BasicInventorySlotMixin",
+    "CachedRecipeAccessor",
+    "DoubleInputRecipeCacheMixin",
+    "MachineEnergyContainerMixin",
+    "RecipeCacheLookupMonitorMixin",
+    "SingleInputRecipeCacheMixin",
+    "TileComponentUpgradeMixin",
+    "TileEntityUpdateableMixin",
+    "UpgradeMixin",
+    "UpgradeUtilsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

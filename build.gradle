@@ -1,0 +1,190 @@
+plugins {
+    id 'idea'
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+// ゲームテストは配布 jar に入れない。gameTestServer の実行にだけ載せる。
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+def withAe2 = project.findProperty('withAe2') != 'false'
+def withAstral = project.findProperty('withAstral') == 'true'
+// 別の版の AME を試すときに、AME と、その版が要求する Mekanism Elements と Patchouli の jar を入れたフォルダーを指定する。
+def astralMods = project.hasProperty('astralMods') ? project.file(project.property('astralMods')) : null
+def insaneJar = project.hasProperty('insaneJar') ? project.file(project.property('insaneJar')) : null
+
+// 入れる Mod の違う環境を同時に起動できるように、起動用のファイルと実行フォルダーを環境ごとに分ける。
+def environment = withAstral ? (astralMods ? 'astral-local' : 'astral') : insaneJar ? 'insane' : withAe2 ? '' : 'noae2'
+if (environment) {
+    layout.buildDirectory = project.file("build/env-${environment}")
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    runs {
+        client {
+            client()
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = project.file(environment ? "run-gametest-${environment}" : 'run-gametest')
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        // 画面を順に開いて撮影する。tools/shots.sh から使う。
+        clientShots {
+            client()
+            sourceSet = sourceSets.gametest
+            gameDirectory = project.file(environment ? "run-shots-${environment}" : 'run-shots')
+            systemProperty 'asp.shots', 'true'
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+    config "${mod_id}.ame.mixins.json"
+}
+
+repositories {
+    maven {
+        url "https://cursemaven.com"
+        content { includeGroup "curse.maven" }
+    }
+    maven {
+        // AE2 は cursemaven で新しいファイルを引けないことがある
+        url "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
+    }
+    [insaneJar?.parentFile, astralMods].findAll().each { folder ->
+        flatDir {
+            dirs folder
+            content { includeGroup "local" }
+        }
+    }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+
+    modImplementation "curse.maven:mekanism-268560:6552911"
+    modCompileOnly "curse.maven:jei-238222:8292131"
+    modRuntimeOnly "curse.maven:jei-238222:8292131"
+
+    // AE2 は任意依存。-PwithAe2=false で、入っていない環境を試せる。
+    modCompileOnly "maven.modrinth:ae2:15.4.10"
+    if (withAe2 || withAstral) {
+        modRuntimeOnly "maven.modrinth:ae2:15.4.10"
+        modRuntimeOnly "curse.maven:guideme-1173950:8204776"
+    }
+
+    // InsaneAE との連携は互いのクラスを参照しないので、実行時だけ jar を載せる。
+    if (insaneJar) {
+        // modRuntimeOnly はファイルを直接受け取れないので、フォルダーをリポジトリとして読ませる。
+        modRuntimeOnly "local:insaneae:${insaneJar.name - 'insaneae-' - '.jar'}"
+        modRuntimeOnly "curse.maven:mega-cells-622112:6175008"
+        modRuntimeOnly "curse.maven:cloth-config-348521:5729105"
+    }
+
+    // AME は任意依存。必須の前提 Mod が多く起動が重いので、-PwithAstral=true のときだけ載せる。
+    modCompileOnly "curse.maven:astral-mekanism-1415150:8601842"
+    if (withAstral) {
+        if (astralMods) {
+            // 版を省いた名前でもファイルが見つかるので、版は仮の値でよい。
+            astralMods.listFiles().findAll { it.name.endsWith('.jar') }.each { modRuntimeOnly "local:${it.name - '.jar'}:0" }
+        } else {
+            modRuntimeOnly "curse.maven:astral-mekanism-1415150:8601842"
+            modRuntimeOnly "curse.maven:mekanism-elements-1103224:6537553"
+        }
+        modRuntimeOnly "curse.maven:mekanism-generators-268566:6552914"
+        modRuntimeOnly "curse.maven:mekanism-tools-268567:6552915"
+        modRuntimeOnly "curse.maven:evolved-mekanism-1230085:7599591"
+        modRuntimeOnly "curse.maven:mekanism-extras-1026040:8247562"
+        modRuntimeOnly "curse.maven:evolved-mekanism-extras-1268159:8294797"
+        modRuntimeOnly "curse.maven:compact-mekanism-machines-1161015:7388773"
+        modRuntimeOnly "curse.maven:advancedae-1084104:7939754"
+        modRuntimeOnly "curse.maven:ae2addonlib-1366135:7668681"
+        modRuntimeOnly "curse.maven:applied-flux-965012:7651647"
+        modRuntimeOnly "curse.maven:applied-mekanistics-574300:7244744"
+        modRuntimeOnly "curse.maven:mega-cells-622112:6175008"
+        modRuntimeOnly "curse.maven:cloth-config-348521:5729105"
+        modRuntimeOnly "curse.maven:botany-pots-353928:7612402"
+        modRuntimeOnly "curse.maven:bookshelf-228525:7612389"
+        modRuntimeOnly "curse.maven:stack-upgrade-integration-1510741:8298822"
+        modRuntimeOnly "curse.maven:glodium-957920:5226922"
+        modRuntimeOnly "curse.maven:iglee-library-541199:6987117"
+        modRuntimeOnly "curse.maven:geckolib-388172:8285794"
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [minecraft_version     : minecraft_version, minecraft_version_range: minecraft_version_range,
+                             forge_version         : forge_version, forge_version_range: forge_version_range,
+                             loader_version_range  : loader_version_range,
+                             mod_id                : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+                             mod_authors           : mod_authors, mod_description: mod_description,
+                             mekanism_version_range: mekanism_version_range, ae2_version_range: ae2_version_range]
+
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    // 元にしたテクスチャのライセンスは、配布物にも入れる必要がある。
+    from('LICENSE', 'CREDITS.md')
+    manifest {
+        attributes(["Specification-Title"   : mod_id,
+                    "Specification-Vendor"  : mod_authors,
+                    "Specification-Version" : "1",
+                    "Implementation-Title"  : project.name,
+                    "Implementation-Version": project.jar.archiveVersion,
+                    "Implementation-Vendor" : mod_authors,
+                    // 本番の Forge はこの属性から Mixin 設定を読む。mixin { config } は開発実行の引数にしか渡らない。
+                    "MixinConfigs"          : "${mod_id}.mixins.json,${mod_id}.ame.mixins.json"])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

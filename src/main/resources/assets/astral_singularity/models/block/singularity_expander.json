@@ -1,0 +1,12 @@
+{
+  "parent": "mekanism:block/machine",
+  "textures": {
+    "sides": "astral_singularity:block/singularity_machine/side",
+    "front": "astral_singularity:block/singularity_expander/front",
+    "west": "astral_singularity:block/singularity_machine/side",
+    "east": "astral_singularity:block/singularity_machine/side",
+    "south": "astral_singularity:block/singularity_machine/back",
+    "up": "astral_singularity:block/singularity_machine/top",
+    "down": "astral_singularity:block/singularity_machine/bottom"
+  }
+}

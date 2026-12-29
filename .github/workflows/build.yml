@@ -1,0 +1,60 @@
+name: build
+
+# push のたびにビルドし、入れる Mod の組み合わせごとに GameTest を回す。
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      # 1 つが落ちても、ほかの組み合わせの結果は最後まで見る。
+      fail-fast: false
+      matrix:
+        # base = Mekanism と AE2、noae2 = Mekanism だけ、astral = base に Astral Mekanism を足したもの。
+        # tools/gametest.sh の環境の名前と揃えること。
+        env: [base, noae2, astral]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - run: chmod +x ./gradlew tools/gametest.sh
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Game tests
+        run: tools/gametest.sh "${{ matrix.env }}"
+
+      # jar はどの組み合わせでも同じなので、1 つだけ残す。
+      - name: Upload jar
+        if: matrix.env == 'base'
+        uses: actions/upload-artifact@v7
+        with:
+          name: astral_singularity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      # 落ちたときに原因を追えるようにログを残す。
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.env }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/gametest_*.log
+            run-gametest*/logs/
+          if-no-files-found: ignore
