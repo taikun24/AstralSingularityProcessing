@@ -32,8 +32,7 @@ on:
         default: false
 
 env:
-  # CurseForge のプロジェクトを作ったら、ここに ID を書く。
-  CF_PROJECT_ID: ''
+  CF_PROJECT_ID: '1915830'
   MC: '1.20.1'
   LOADER: Forge
   JAVA: '17'
